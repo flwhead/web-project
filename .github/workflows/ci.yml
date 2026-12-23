@@ -1,0 +1,27 @@
+name: Build and Test Website
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Build Docker image
+        run: docker build -t web-project:test .
+
+      - name: Run container
+        run: docker run -d --name website-test -p 127.0.0.1:8080:80 web-project:test
+
+      - name: Test website
+        run: |
+          curl --fail --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:8080/ -o page.html
+          grep -F "My first DevOps server" page.html
